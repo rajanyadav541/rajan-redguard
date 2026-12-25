@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Rajan Security</title>
+<meta name="claude:search" content="Cyber security portfolio website for Rajan with an interactive terminal, password checker, hash generator, phishing quiz, skills grouped by area, the Rajan RedGuard audit script project and contact email. Dark terminal style.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* layout: hero with live terminal, then skills rows, project with report sample, contact */
+:root{color-scheme:dark;--bg:#07101d;--panel:#0d1a2e;--line:#1d3352;--fg:#e8f1fb;--mute:#9fb2cc;--accent:#35d6c3;--warn:#ffc857;
+--head:'Chakra Petch',sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font:16px/1.7 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--warn);outline-offset:3px}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:20px;font-family:var(--mono)}
+nav div{display:flex;gap:20px}
+nav a{text-decoration:none;color:var(--mute)}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,70px)}
+h2{font-size:32px;margin-bottom:24px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px;align-items:center;padding-block:48px 72px}
+.hero p{color:var(--mute);font-size:18px;max-width:46ch}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);border:0;border-radius:8px;padding:13px 24px;font:600 15px var(--body);text-decoration:none;cursor:pointer}
+.term{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;font:14px/1.7 var(--mono);padding:18px}
+#out{height:250px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;font:inherit}
+.cmds{display:flex;flex-wrap:wrap;gap:8px}
+.cmds button{background:none;border:1px solid var(--line);color:var(--accent);border-radius:6px;padding:8px 12px;font:13px var(--mono);cursor:pointer}
+section{padding-block:40px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 32px;border-top:1px solid var(--line);padding-block:20px}
+.row h3{font-size:20px;color:var(--accent)}
+.row p{margin:0;color:var(--mute)}
+.proj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px}
+.proj>div{min-width:0}
+.proj p,.proj li{color:var(--mute)}
+pre.code{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto;font:13px/1.8 var(--mono)}
+.contact{border-top:1px solid var(--line);padding-block:64px;text-align:center}
+.mail{font-family:var(--mono);font-size:clamp(16px,4vw,22px);margin:0 0 20px;overflow-wrap:anywhere;user-select:all}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.5}
+#bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:0;background:var(--accent);z-index:11}
+body{isolation:isolate}
+nav{flex-wrap:wrap}nav div{flex-wrap:wrap}
+.glow{color:var(--accent);text-shadow:0 0 28px rgba(53,214,195,.55)}
+.term{box-shadow:0 0 50px rgba(53,214,195,.18)}
+#f{display:flex;gap:8px;align-items:center;margin-bottom:12px;color:var(--accent)}
+input{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:11px;font:16px var(--mono)}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px}
+.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{margin-bottom:12px}
+.meter{height:10px;background:var(--bg);border-radius:9px;overflow:hidden;margin:14px 0}
+#fill{height:100%;width:0;background:var(--warn);transition:width .3s}
+#hash{font:13px/1.8 var(--mono);color:var(--accent);overflow-wrap:anywhere;min-height:48px;margin-top:14px}
+.ans{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.row{transition:transform .2s}.row:hover{transform:translateX(8px)}
+@media (prefers-reduced-motion:reduce){.row{transition:none}}
+/* neon layer */
+:root{--pink:#ff3df0;--blue:#3db8ff;--lime:#8dff5a;--red:#ff4d6d}
+#bg{opacity:.55}
+.glow{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--blue),var(--pink),var(--warn),var(--accent));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:flow 5s linear infinite}
+h1{animation:glitch 4s steps(1) infinite}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes glitch{0%,92%,100%{text-shadow:none}93%{text-shadow:-4px 0 var(--pink),4px 0 var(--blue)}95%{text-shadow:4px 0 var(--lime),-4px 0 var(--red)}97%{text-shadow:-2px 0 var(--blue),2px 0 var(--pink)}}
+h2{background:linear-gradient(90deg,var(--blue),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;max-width:100%}
+.contact h2{margin-inline:auto}
+.btn{background:linear-gradient(90deg,var(--accent),var(--blue),var(--pink),var(--accent));background-size:300% 100%;animation:flow 4s linear infinite}
+.btn.ghost{background:none;animation:none}
+.term,.card{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(var(--a,0deg),var(--accent),var(--blue),var(--pink),var(--warn),var(--accent)) border-box;animation:spin 6s linear infinite}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+#skills .row:nth-of-type(1) h3{color:var(--lime)}
+#skills .row:nth-of-type(2) h3{color:var(--blue)}
+#skills .row:nth-of-type(3) h3{color:var(--pink)}
+#skills .row:nth-of-type(4) h3{color:var(--warn)}
+.tape{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,var(--pink),var(--blue),var(--accent));color:var(--bg);font:700 14px/2.6 var(--mono)}
+.tape span{display:inline-block;animation:run 18s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+.radar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;align-items:center}
+#rad{width:100%;max-width:380px;aspect-ratio:1;margin:auto;display:block}
+#log{min-width:0;height:230px;overflow:hidden;font:13px/1.9 var(--mono);white-space:pre-wrap;margin:0;color:var(--lime)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.out{font:14px/1.8 var(--mono);color:var(--accent);overflow-wrap:anywhere;margin-top:12px;white-space:pre-wrap}
+label{display:flex;gap:10px;align-items:center;padding:8px 0}
+label input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+#ckf{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--pink));transition:width .3s}
+#top{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:9;width:48px;height:48px;border-radius:50%;padding:0}
+.mono-out{font:14px/1.9 var(--mono);color:var(--lime);overflow-wrap:anywhere;white-space:pre-wrap;margin-top:14px;min-height:30px}
+#slog{font:14px/1.9 var(--mono);color:var(--lime);white-space:pre-wrap;margin:0;min-height:54px}
+#sfill{height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--blue),var(--pink))}
+:root.alert{--accent:#ff4d6d;--bg:#19050a;--panel:#2a0b13;--line:#64202f;--blue:#ff7a45;--pink:#ff2d55;--lime:#ffb3bd}
+.spark{position:fixed;width:6px;height:6px;border-radius:50%;pointer-events:none;z-index:15;animation:fade .7s forwards}
+@keyframes fade{to{transform:translateY(24px) scale(0);opacity:0}}
+#hack{position:fixed;inset:0;z-index:30;overflow:auto;display:grid;place-items:center;padding:20px;background:#140005;color:#ff5c6f;font-family:var(--mono);animation:flash .9s steps(2) 3}
+.hk{width:min(560px,100%);text-align:center}
+.hk h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#ff5c6f;width:auto;font-size:clamp(30px,8vw,56px);margin:12px 0}
+#hlog{text-align:left;white-space:pre-wrap;min-height:200px;font:14px/1.9 var(--mono)}
+#hfill{height:100%;width:0;background:#ff5c6f;transition:width .5s}
+#hack.done{background:#03170d;color:var(--lime);animation:none}
+#hack.done h2{color:var(--lime)}
+@keyframes flash{50%{background:#2b000b}}
+/* professional layer */
+#sc{display:block;width:100%;max-width:420px;margin:0 auto 14px;border:1px solid var(--line);border-radius:12px;background:#050c17;touch-action:manipulation}
+#stools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#stools button{min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:700 14px var(--mono);cursor:pointer}
+#stools small{display:block;font:400 11px var(--body);color:var(--mute)}
+#stools button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#gc{display:block;width:100%;max-width:320px;margin:0 auto 16px;background:var(--bg);border:1px solid var(--line);border-radius:10px;touch-action:manipulation}
+@media (prefers-reduced-motion:no-preference){
+.in{animation:rise .7s ease-out}
+.hero .btn{animation:pulse 2.4s ease-out infinite}
+.meter div{transition:width .4s}}
+@keyframes rise{from{opacity:.2;transform:translateY(28px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(53,214,195,.55)}70%,100%{box-shadow:0 0 0 16px rgba(53,214,195,0)}}
+input[type=file]{font-size:13px}
+input{box-sizing:border-box}
+:root{--blue:#35d6c3;--pink:#35d6c3;--lime:#8fe8d9}
+#bg{opacity:.14}
+h1,.btn,.term,.card{animation:none}
+.glow{background:none;color:var(--accent);animation:none}
+h2{background:none;color:var(--fg);font-size:28px}
+h2::after{content:"";display:block;width:44px;height:3px;background:var(--accent);margin-top:10px}
+.contact h2::after{margin-inline:auto}
+.btn{background:var(--accent)}
+.btn.ghost{background:none}
+.term,.card{border:1px solid var(--line);background:var(--panel);box-shadow:none}
+.row h3,#skills .row h3{color:var(--accent)!important}
+.row:hover{transform:none}
+section{padding-block:56px;border-top:1px solid var(--line)}
+nav{border-bottom:1px solid var(--line)}
+/* breach screen */
+#hack{display:block;padding:0}
+#hrain{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.hk{position:relative;margin:auto;min-height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:24px 20px}
+#htitle{animation:jit .25s steps(2) infinite}
+@keyframes jit{25%{transform:translate(-4px,1px);text-shadow:4px 0 #00e5ff}75%{transform:translate(4px,-1px);text-shadow:-4px 0 #fff}}
+#hack.done #htitle{animation:none}
+#hcount{font:700 20px var(--mono);margin:6px 0}
+#hlog{min-height:250px;background:rgba(0,0,0,.55);border:1px solid currentColor;border-radius:8px;padding:14px}
+@media (prefers-reduced-motion:reduce){#hrain{display:none}}
+</style>
+</head>
+<body>
+<div id="hack" role="dialog" aria-modal="true" aria-label="Prank simulation" hidden>
+<canvas id="hrain" aria-hidden="true"></canvas>
+<div class="hk"><small>SIMULATION · nothing on your device is touched</small>
+<h2 id="htitle">SYSTEM BREACH</h2>
+<div id="hcount"></div>
+<pre id="hlog"></pre>
+<div class="meter"><div id="hfill"></div></div>
+<button type="button" class="btn" id="hskip">Skip</button></div></div>
+<canvas id="bg" aria-hidden="true"></canvas><div id="bar"></div>
+<div class="wrap">
+<nav><strong>rajan@secure:~$</strong><div><a href="#about">about</a><a href="#skills">skills</a><a href="#project">project</a><a href="#redguard">demo</a><a href="#roadmap">roadmap</a><a href="#tools">tools</a><a href="#analyst">toolkit</a><a href="#game">game</a><a href="#soc">soc game</a><a href="#quiz">quiz</a><a href="#radar">radar</a><a href="#contact">contact</a></div></nav>
+<main>
+<div class="hero">
+<div>
+<h1>Hi, I'm <span class="glow">Rajan</span>.<br>I protect systems.</h1>
+<p>Cyber security. I work with Linux and write tools that check how safe a system is.</p>
+<a class="btn" href="#project">See my project</a>
+</div>
+<div class="term">
+<pre id="out" aria-live="polite">$ whoami
+Rajan, cyber security
+RedGuard
+Type help, or tap a command.</pre>
+<form id="f"><label for="cmd">$</label><input id="cmd" autocomplete="off" autocapitalize="off" placeholder="help"></form>
+<div class="cmds">
+<button type="button" data-c="whoami">whoami</button>
+<button type="button" data-c="redguard">redguard</button>
+<button type="button" data-c="skills">skills</button>
+<button type="button" data-c="project">project</button>
+<button type="button" data-c="contact">contact</button>
+<button type="button" data-c="clear">clear</button>
+<button type="button" id="replay">prank</button>
+<button type="button" id="alert" aria-pressed="false">red alert</button>
+</div>
+</div>
+</div>
+
+<section id="about">
+<h2>About</h2>
+<p style="max-width:68ch;color:var(--mute);margin:0">I focus on Linux and RHEL hardening, firewall baselines, Python and Bash security automation and SOC monitoring workflows. My aim is clear, repeatable work that measurably improves security. I test only systems I am authorised to test. Handle: 0xRedGuard.</p>
+</section>
+<section id="skills">
+<h2>Skills</h2>
+<div class="row"><h3>Linux and RHEL</h3><p>SELinux, firewalld, dnf, systemd services and timers</p></div>
+<div class="row"><h3>Networking</h3><p>Listening port checks, Wireshark, Nmap</p></div>
+<div class="row"><h3>Web security</h3><p>OWASP Top 10 basics, Burp Suite, testing only with permission</p></div>
+<div class="row"><h3>Scripting</h3><p>Bash, Python, Make, Ansible basics</p></div>
+<div class="row"><h3>Monitoring</h3><p>SSH log analysis, SIEM alert triage, incident notes</p></div>
+</section>
+<section id="project">
+<h2>Project: Rajan RedGuard</h2>
+<div class="proj">
+<div>
+<p>A small security audit script for RHEL and other Linux systems.</p>
+<ul>
+<li>Records OS, kernel and local IP</li>
+<li>Checks SELinux and firewalld status</li>
+<li>Lists listening ports</li>
+<li>Saves a JSON report and removes old ones</li>
+<li>Includes a daily systemd timer and a smoke test</li>
+</ul>
+</div>
+<div>
+<p style="margin-top:0">Example report (made-up values)</p>
+<pre class="code">{
+  "host": "lab-server",
+  "os": "Red Hat Enterprise Linux",
+  "selinux": "Enforcing",
+  "firewalld": "active",
+  "open_ports": "0.0.0.0:22"
+}</pre>
+</div>
+</div>
+</section>
+<section id="planned">
+<h2>Planned projects</h2>
+<div class="row"><h3>NetShield baseline</h3><p>firewalld and SELinux baseline checks with Ansible</p></div>
+<div class="row"><h3>SSH log analyzer</h3><p>Spot brute-force attempts from journalctl logs</p></div>
+<div class="row"><h3>Integrity watcher</h3><p>Detect changes in cron jobs using SHA-256</p></div>
+<div class="row"><h3>Alert triage CLI</h3><p>Step-by-step SOC playbooks in the terminal</p></div>
+</section>
+<section id="roadmap">
+<h2>Learning roadmap</h2>
+<ol style="color:var(--mute);line-height:2.1;padding-left:22px;margin:0">
+<li><strong>Linux and RHEL basics.</strong> Permissions, services, dnf, SELinux, firewalld</li>
+<li><strong>Networking and SOC.</strong> TCP/IP, DNS, HTTP, alert triage</li>
+<li><strong>Automation.</strong> Bash and Python auditors, Ansible, systemd timers</li>
+<li><strong>Threat hunting.</strong> Correlation rules, brute-force detection, vulnerability management</li>
+<li><strong>Authorised labs.</strong> OWASP Top 10 testing and CTF practice</li>
+</ol>
+</section>
+<section id="redguard">
+<h2>RedGuard live demo</h2>
+<p style="color:var(--mute);margin-top:0">A demo with made-up results. It does not scan your device.</p>
+<div class="card"><button type="button" class="btn" id="scan">Run demo scan</button>
+<div class="meter"><div id="sfill"></div></div>
+<pre id="slog" aria-live="polite">Ready.</pre></div>
+</section>
+<section id="tools">
+<h2>Security tools</h2>
+<div class="tools">
+<div class="card"><h3>Password strength</h3><p>Checked only in your browser. Still, don't type a real password.</p>
+<input id="pw" type="password" autocomplete="new-password" aria-label="Test password" placeholder="Type a test password">
+<div class="meter"><div id="fill"></div></div><div id="verdict" aria-live="polite">Waiting for input</div></div>
+<div class="card"><h3>SHA-256 hash generator</h3><p>Change one letter and watch the whole hash change.</p>
+<input id="hin" aria-label="Text to hash" placeholder="Type any text"><div id="hash"></div></div>
+<div class="card"><h3>Password generator</h3><p>Makes a random 16 character password in your browser.</p>
+<button type="button" class="btn" id="gen">Generate</button> <button type="button" class="btn ghost" id="cp">Copy</button><div id="made" class="out"></div></div>
+<div class="card"><h3>Base64 encode and decode</h3><p>Base64 is encoding, not encryption.</p>
+<input id="b64" aria-label="Base64 text" placeholder="Type text or Base64"><div class="ans"><button type="button" class="btn" id="enc">Encode</button><button type="button" class="btn ghost" id="dec">Decode</button></div><div id="b64o" class="out" aria-live="polite"></div></div>
+<div class="card"><h3>Link warning signs</h3><p>Looks for common tricks. It cannot prove a link is safe.</p>
+<input id="url" aria-label="Link to check" autocapitalize="off" placeholder="Paste a link"><div id="urlo" class="out" aria-live="polite"></div></div>
+<div class="card"><h3>Safety checklist</h3>
+<label><input type="checkbox" class="ck"> Unique password for each account</label>
+<label><input type="checkbox" class="ck"> Two-step login turned on</label>
+<label><input type="checkbox" class="ck"> Phone and laptop updated</label>
+<label><input type="checkbox" class="ck"> Important files backed up</label>
+<label><input type="checkbox" class="ck"> OTP never shared</label>
+<div class="meter"><div id="ckf"></div></div><div id="ckt" aria-live="polite">0 of 5 done</div></div>
+</div>
+</section>
+<section id="analyst">
+<h2>Analyst toolkit</h2>
+<p style="color:var(--mute)">These work for real and run only in your browser. Nothing is uploaded.</p>
+<div class="tools">
+<div class="card"><h3>File checksum</h3><p>Check that a download was not changed.</p>
+<input id="fc" type="file" aria-label="File to hash"><input id="fx" aria-label="Expected SHA-256" placeholder="Expected SHA-256 (optional)" style="margin-top:10px"><div id="fo" class="out" aria-live="polite"></div></div>
+<div class="card"><h3>Subnet calculator</h3><p>IPv4 address with prefix.</p>
+<input id="cidr" aria-label="CIDR" placeholder="192.168.1.10/24"><div id="co" class="out" aria-live="polite"></div></div>
+<div class="card"><h3>JWT decoder</h3><p>Reads a token. It does not verify the signature.</p>
+<input id="jwt" aria-label="JWT" autocapitalize="off" placeholder="Paste a test token"><div id="jo" class="out" aria-live="polite"></div></div>
+<div class="card"><h3>Port lookup</h3><p>Search by number or service name.</p>
+<input id="port" aria-label="Port or service" placeholder="22 or https"><div id="po" class="out" aria-live="polite"></div></div>
+</div>
+</section>
+<section id="game">
+<h2>Firewall defender</h2>
+<p style="color:var(--mute)">Tap the red attack packets. Let the green safe ones pass.</p>
+<div class="card"><p id="gs" aria-live="polite" style="margin-top:0">Score 0 · Lives 3</p>
+<canvas id="gc" width="320" height="360" role="img" aria-label="Packet blocking game"></canvas>
+<button type="button" class="btn" id="gb">Start game</button></div>
+</section>
+<section id="soc">
+<h2>SOC Defender</h2>
+<p style="color:var(--mute)">Defend the server. Pick the right defence, then tap the matching threat.</p>
+<div class="card" id="socbox">
+<canvas id="sc" width="360" height="480" role="img" aria-label="SOC Defender arcade game"></canvas>
+<div id="stools" role="group" aria-label="Defences">
+<button type="button" data-t="0" aria-pressed="true">1 Firewall<small>stops port scans</small></button>
+<button type="button" data-t="1" aria-pressed="false">2 Antivirus<small>stops malware</small></button>
+<button type="button" data-t="2" aria-pressed="false">3 MFA<small>stops stolen passwords</small></button>
+<button type="button" data-t="3" aria-pressed="false">4 Backup<small>beats ransomware</small></button>
+</div>
+<div class="ans"><button type="button" class="btn" id="sgo">Start mission</button><button type="button" class="btn ghost" id="spa">Pause</button></div>
+<div id="smsg" aria-live="polite" style="color:var(--mute)">Keys 1 to 4 change defence.</div>
+</div>
+</section>
+<section id="quiz">
+<h2>Can you spot the phishing?</h2>
+<div class="card"><p id="q" style="font-size:18px;margin-top:0"></p>
+<div class="ans"><button type="button" class="btn" data-a="1">Phishing</button><button type="button" class="btn ghost" data-a="0">Looks safe</button></div>
+<div id="res" aria-live="polite"></div></div>
+</section>
+<section id="radar">
+<h2>Threat radar</h2>
+<p style="color:var(--mute);margin-top:0">A simulation for show. No real network is scanned.</p>
+<div class="radar"><canvas id="rad" width="380" height="380" role="img" aria-label="Animated radar, simulated"></canvas><div class="card"><pre id="log"></pre></div></div>
+</section>
+</main>
+<footer id="contact" class="contact">
+<h2>Contact</h2>
+<p class="mail" id="mail">yr3647804@gmail.com</p>
+<button type="button" class="btn" id="copy">Copy email</button>
+</footer>
+</div>
+<button type="button" class="btn" id="top" aria-label="Back to top">&#8593;</button>
+<script>
+var text={skills:'Linux and RHEL, networking,\nweb security, Bash, Python',project:'Rajan RedGuard\nLinux security audit with JSON reports\nand a daily systemd timer.',contact:'yr3647804@gmail.com'};
+var out=document.getElementById('out');
+document.querySelectorAll('[data-c]').forEach(function(b){b.addEventListener('click',function(){
+var c=b.dataset.c;
+if(c==='clear'){out.textContent='';return}
+out.textContent+='\n\n$ '+c+'\n'+text[c];out.scrollTop=out.scrollHeight})});
+var copy=document.getElementById('copy');
+function pick(){var r=document.createRange();r.selectNodeContents(document.getElementById('mail'));var s=getSelection();s.removeAllRanges();s.addRange(r);copy.textContent='Email selected'}
+copy.addEventListener('click',function(){
+if(!navigator.clipboard){pick();return}
+navigator.clipboard.writeText('yr3647804@gmail.com').then(function(){copy.textContent='Copied'},pick)});
+
+var f=document.getElementById('f'),cmd=document.getElementById('cmd');
+text.help='help, whoami, redguard, skills, project, contact, clear';text.whoami='Rajan, cyber security\nRedGuard';text.redguard=text.project;
+f.addEventListener('submit',function(e){e.preventDefault();var c=cmd.value.trim().toLowerCase();cmd.value='';if(!c)return;
+if(c==='clear'){out.textContent='';return}
+out.textContent+='\n\n$ '+c+'\n'+(Object.prototype.hasOwnProperty.call(text,c)?text[c]:'command not found. Type help');out.scrollTop=out.scrollHeight});
+document.getElementById('pw').addEventListener('input',function(){var v=this.value,n=0;
+if(v.length>=8)n++;if(v.length>=14)n++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))n++;if(/\d/.test(v))n++;if(/[^A-Za-z0-9]/.test(v))n++;
+if(/password|123456|qwerty|nepal123|rajan/i.test(v)||v.length<8)n=Math.min(n,1);
+document.getElementById('fill').style.width=(v?Math.max(n,1)*20:0)+'%';
+document.getElementById('verdict').textContent=!v?'Waiting for input':n<=2?'Weak. Make it longer and avoid common words.':n<=3?'Fair. A longer passphrase is better.':'Strong pattern. Use a different one for every account.'});
+var hin=document.getElementById('hin'),hout=document.getElementById('hash');
+hin.addEventListener('input',function(){var v=hin.value;if(!v){hout.textContent='';return}
+if(!(window.crypto&&crypto.subtle)){hout.textContent='Hashing is not available in this browser.';return}
+crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){if(hin.value!==v)return;hout.textContent=Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})});
+var Q=[['"Your bank account is locked. Send your OTP now to unlock it."',1,'Never share an OTP. Urgency is a warning sign.'],
+['You asked for a password reset one minute ago, and the email link goes to the site\'s real domain.',0,'You started it and the domain matches. Still check the address.'],
+['A link reading "faceb00k-login.example" asks you to sign in.',1,'Zeros replace letters and the domain is wrong.']],qi=0,score=0,done=false;
+var q=document.getElementById('q'),res=document.getElementById('res');
+function show(){q.textContent=(qi+1)+' of '+Q.length+': '+Q[qi][0]}
+show();
+document.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(){
+if(done){qi=0;score=0;done=false;res.textContent='';show();return}
+var ok=Number(b.dataset.a)===Q[qi][1];if(ok)score++;res.textContent=(ok?'Correct. ':'Not quite. ')+Q[qi][2];
+if(qi<Q.length-1){qi++;show()}else{done=true;res.textContent+=' Score: '+score+'/'+Q.length+'. Tap either button to play again.'}})});
+addEventListener('scroll',function(){var h=document.documentElement;document.getElementById('bar').style.width=(h.scrollTop/((h.scrollHeight-h.clientHeight)||1)*100)+'%'},{passive:true});
+var cv=document.getElementById('bg'),g=cv.getContext('2d'),D=[],last=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var C=['#35d6c3'];
+function size(){cv.width=innerWidth;cv.height=innerHeight;D=[];for(var i=0;i<cv.width/22;i++)D.push(Math.random()*cv.height/18)}
+function rain(t){requestAnimationFrame(rain);if(t-last<70)return;last=t;
+g.fillStyle=document.documentElement.classList.contains('alert')?'rgba(25,5,10,.18)':'rgba(7,16,29,.18)';g.fillRect(0,0,cv.width,cv.height);g.font='14px monospace';
+D.forEach(function(y,i){g.fillStyle=C[i%C.length];g.fillText(Math.random()<.5?'0':'1',i*22,y*18);D[i]=y*18>cv.height&&Math.random()>.96?0:y+1})}
+var vw=innerWidth;addEventListener('resize',function(){if(innerWidth!==vw){vw=innerWidth;size()}else{cv.height=innerHeight}});size();if(!still)requestAnimationFrame(rain);
+var rc=document.getElementById('rad').getContext('2d'),ang=0,dots=[],log=document.getElementById('log'),lines=[];
+var ev=['Port scan blocked','Failed SSH login blocked','Firewall rule applied','Phishing link flagged','System patched','SELinux denial logged'];
+function addEv(){var m=ev[Math.floor(Math.random()*ev.length)];lines.push('[sim] '+m);if(lines.length>9)lines.shift();log.textContent=lines.join('\n');
+var r=30+Math.random()*140,q=Math.random()*6.28;dots.push({x:190+Math.cos(q)*r,y:190+Math.sin(q)*r,l:1,c:C[Math.floor(Math.random()*C.length)]})}
+function radar(){rc.clearRect(0,0,380,380);rc.lineWidth=1;rc.strokeStyle='#1d5a63';
+[60,120,180].forEach(function(r){rc.beginPath();rc.arc(190,190,r,0,7);rc.stroke()});
+rc.beginPath();rc.moveTo(10,190);rc.lineTo(370,190);rc.moveTo(190,10);rc.lineTo(190,370);rc.stroke();
+for(var i=0;i<30;i++){rc.fillStyle='rgba(53,214,195,'+(.3*(1-i/30))+')';rc.beginPath();rc.moveTo(190,190);rc.arc(190,190,180,ang-(i+1)*.04,ang-i*.04);rc.fill()}
+dots=dots.filter(function(d){return d.l>0});dots.forEach(function(d){rc.globalAlpha=d.l;rc.fillStyle=d.c;rc.beginPath();rc.arc(d.x,d.y,6,0,7);rc.fill();if(!still)d.l-=.006});rc.globalAlpha=1;
+if(!still){ang+=.025;requestAnimationFrame(radar)}}
+for(var k=0;k<4;k++)addEv();radar();if(!still)setInterval(addEv,1400);
+function $(id){return document.getElementById(id)}
+$('top').addEventListener('click',function(){scrollTo({top:0})});
+var made='';
+$('gen').addEventListener('click',function(){var A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?',max=256-256%A.length,b=new Uint8Array(1);made='';
+while(made.length<16){crypto.getRandomValues(b);if(b[0]<max)made+=A[b[0]%A.length]}$('made').textContent=made;$('cp').textContent='Copy'});
+$('cp').addEventListener('click',function(){var btn=this;if(!made)return;function pick(){var r=document.createRange();r.selectNodeContents($('made'));var x=getSelection();x.removeAllRanges();x.addRange(r);btn.textContent='Selected'}
+if(!navigator.clipboard){pick();return}navigator.clipboard.writeText(made).then(function(){btn.textContent='Copied'},pick)});
+$('enc').addEventListener('click',function(){var b='';new TextEncoder().encode($('b64').value).forEach(function(c){b+=String.fromCharCode(c)});$('b64o').textContent=btoa(b)});
+$('dec').addEventListener('click',function(){try{var b=atob($('b64').value.trim());$('b64o').textContent=new TextDecoder().decode(Uint8Array.from(b,function(c){return c.charCodeAt(0)}))}catch(e){$('b64o').textContent='That is not valid Base64.'}});
+$('url').addEventListener('input',function(){var v=this.value.trim(),o=$('urlo');if(!v){o.textContent='';return}
+var u;try{u=new URL(/^[a-z]+:\/\//i.test(v)?v:'https://'+v)}catch(e){o.textContent='This does not look like a link.';return}
+var w=[];if(/^http:/i.test(v))w.push('No HTTPS');if(u.username)w.push('Has @ before the real domain');if(/^[\d.]+$/.test(u.hostname))w.push('Uses an IP address');
+if(u.hostname.indexOf('xn--')>-1)w.push('Look-alike characters in domain');if(u.hostname.split('.').length>4)w.push('Many subdomains');if((u.hostname.match(/-/g)||[]).length>2)w.push('Many hyphens');
+o.textContent='Domain: '+u.hostname+'\n'+(w.length?'Warning: '+w.join(', '):'No common warning signs found. Still check the domain yourself.')});
+var ck=document.querySelectorAll('.ck');
+function tally(){var n=0,v=[];ck.forEach(function(c){v.push(c.checked);if(c.checked)n++});$('ckf').style.width=n*20+'%';$('ckt').textContent=n+' of 5 done';try{localStorage.setItem('ck',JSON.stringify(v))}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem('ck'))||[];ck.forEach(function(c,i){c.checked=!!sv[i]})}catch(e){}
+ck.forEach(function(c){c.addEventListener('change',tally)});tally();
+
+document.getElementById('alert').addEventListener('click',function(){var on=document.documentElement.classList.toggle('alert');this.setAttribute('aria-pressed',on)});
+var scan=document.getElementById('scan'),slog=document.getElementById('slog'),sfill=document.getElementById('sfill');
+function runScan(){if(scan.disabled)return;scan.disabled=true;var steps=['Reading OS and kernel','Checking SELinux: Enforcing','Checking firewalld: active','Listing open ports: 22','Writing JSON report','Demo complete. Results are made up.'],i=0;slog.textContent='';sfill.style.width='0';
+var t=setInterval(function(){slog.textContent+='> '+steps[i]+'\n';i++;sfill.style.width=(i/steps.length*100)+'%';if(i===steps.length){clearInterval(t);scan.disabled=false;scan.textContent='Run again'}},600)}
+scan.addEventListener('click',runScan);
+document.querySelector('[data-c="redguard"]').addEventListener('click',runScan);
+text.whoami='Rajan, cyber security\nRedGuard';text.redguard='Rajan RedGuard: demo started below.';text.help='help, whoami, skills, project, redguard, contact, clear';
+f.addEventListener('submit',function(){if(out.textContent.slice(-text.redguard.length)===text.redguard){document.getElementById('redguard').scrollIntoView();runScan()}});
+
+
+var hk=document.getElementById('hack'),ht=null,hr=null;
+function stopFx(){clearInterval(ht);clearInterval(hr)}
+function closeHack(){stopFx();hk.hidden=true;document.body.style.overflow=''}
+function prank(){stopFx();
+var L=['[!] Unknown connection detected','[!] Firewall bypass attempt .... OK','[!] Root access .............. GRANTED','[!] Scanning storage ......... (fake)','[!] Uploading photos ......... (fake)','[!] Reading messages ......... (fake)','[!] Camera access ............ (fake)','[!] Encrypting files ......... (fake)','[!] SYSTEM COMPROMISED'],i=0,
+$h=function(x){return document.getElementById(x)},lg=$h('hlog'),fl=$h('hfill'),sk=$h('hskip'),ct=$h('hcount'),rn=$h('hrain'),x=rn.getContext('2d');
+hk.hidden=false;hk.classList.remove('done');document.body.style.overflow='hidden';lg.textContent='';fl.style.width='0';sk.textContent='Skip';$h('htitle').textContent='SYSTEM BREACH';sk.focus();
+rn.width=innerWidth;rn.height=innerHeight;x.font='13px monospace';
+hr=setInterval(function(){x.fillStyle='rgba(20,0,5,.25)';x.fillRect(0,0,rn.width,rn.height);x.fillStyle='#ff5c6f';for(var k=0;k<60;k++)x.fillText(Math.floor(Math.random()*65536).toString(16),Math.random()*rn.width,Math.random()*rn.height)},90);
+ht=setInterval(function(){if(i<L.length){lg.textContent+=L[i++]+'\n';fl.style.width=(i/L.length*100)+'%';ct.textContent='Takeover '+Math.round(i/L.length*100)+'%';return}
+stopFx();x.clearRect(0,0,rn.width,rn.height);hk.classList.add('done');$h('htitle').textContent='PRANK! You are safe';ct.textContent='';
+lg.textContent='Nothing was hacked, read or copied.\nThis was a security awareness demo.\nThink before you tap an unknown link.';sk.textContent='Enter portfolio'},850)}
+document.getElementById('hskip').addEventListener('click',closeHack);
+document.getElementById('replay').addEventListener('click',prank);
+addEventListener('keydown',function(e){if(e.key==='Escape'&&!hk.hidden)closeHack()});
+var seen=false;try{seen=sessionStorage.getItem('pr')==='1';sessionStorage.setItem('pr','1')}catch(e){}
+if(!seen)prank();
+
+(function(){
+function el(i){return document.getElementById(i)}
+var fileHash='',job=0;
+function fileOut(){var w=el('fx').value.replace(/\s/g,'').toLowerCase();el('fo').textContent=!fileHash?'':fileHash+(w?(w===fileHash?'\nMATCH: the file is the same.':'\nNO MATCH: do not trust this file.'):'')}
+el('fc').addEventListener('change',function(){var f=this.files[0],n=++job;fileHash='';el('fo').textContent='';if(!f)return;
+if(f.size>200*1024*1024){el('fo').textContent='Choose a file under 200 MB.';return}
+if(!(window.crypto&&crypto.subtle)){el('fo').textContent='Hashing is not available in this browser.';return}
+el('fo').textContent='Hashing...';
+f.arrayBuffer().then(function(b){return crypto.subtle.digest('SHA-256',b)}).then(function(d){if(n!==job)return;fileHash=Array.from(new Uint8Array(d)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');fileOut()}).catch(function(){if(n===job)el('fo').textContent='Could not read that file.'})});
+el('fx').addEventListener('input',fileOut);
+function ip(n){return[24,16,8,0].map(function(b){return(n>>>b)&255}).join('.')}
+el('cidr').addEventListener('input',function(){var v=this.value.trim(),o=el('co');if(!v){o.textContent='';return}
+var m=v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
+if(!m||m.slice(1,5).some(function(x){return x>255})||m[5]>32){o.textContent='Type it like 192.168.1.10/24';return}
+var a=((m[1]<<24)|(m[2]<<16)|(m[3]<<8)|m[4])>>>0,p=Number(m[5]),mask=p?(0xffffffff<<(32-p))>>>0:0,net=(a&mask)>>>0,bc=(net|~mask)>>>0,total=Math.pow(2,32-p);
+o.textContent='Mask: '+ip(mask)+'\nNetwork: '+ip(net)+(p<31?'\nBroadcast: '+ip(bc)+'\nHosts: '+ip(net+1)+' - '+ip(bc-1)+'\nUsable: '+(total-2).toLocaleString():'\nAddresses: '+total)});
+function part(x){x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x),function(c){return c.charCodeAt(0)})))}
+el('jwt').addEventListener('input',function(){var v=this.value.trim(),o=el('jo');if(!v){o.textContent='';return}
+try{var t=v.split('.');if(t.length!==3)throw 0;var h=part(t[0]),b=part(t[1]),x=b&&b.exp;
+o.textContent='Header: '+JSON.stringify(h,null,1)+'\nPayload: '+JSON.stringify(b,null,1)+(typeof x==='number'?(x*1000<Date.now()?'\nExpired':'\nNot expired yet'):'')+(h.alg==='none'?'\nWarning: unsigned token':'')}catch(e){o.textContent='This is not a readable JWT.'}});
+var P=[[21,'ftp','Sends passwords in plain text'],[22,'ssh','Use keys and limit access'],[23,'telnet','Unencrypted, turn it off'],[25,'smtp','Mail transfer'],[53,'dns','Name lookups'],[80,'http','Not encrypted'],[110,'pop3','Mail, plain text'],[143,'imap','Mail, plain text'],[443,'https','Encrypted web'],[445,'smb','Do not expose to the internet'],[3306,'mysql','Keep private'],[3389,'rdp','Common attack target'],[5432,'postgresql','Keep private'],[6379,'redis','Keep private, set a password'],[8080,'http-alt','Test or proxy web server']];
+el('port').addEventListener('input',function(){var v=this.value.trim().toLowerCase(),o=el('po');if(!v){o.textContent='';return}
+var r=P.filter(function(x){return /^\d+$/.test(v)?String(x[0])===v:x[1].indexOf(v)>-1});
+o.textContent=r.length?r.map(function(x){return x[0]+' '+x[1]+': '+x[2]}).join('\n'):'Not in this short list.'});
+})();
+
+(function(){
+function el(i){return document.getElementById(i)}
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});document.querySelectorAll('section').forEach(function(n){io.observe(n)})}
+var name=document.querySelector('h1 .glow');
+function decrypt(){if(calm||!name)return;var w='Rajan',n=0,t=setInterval(function(){n++;name.textContent=w.split('').map(function(c,i){return i<n/4?c:'01#$%&X'[Math.floor(Math.random()*7)]}).join('');if(n>=w.length*4){clearInterval(t);name.textContent=w}},60)}
+el('hskip').addEventListener('click',decrypt);if(el('hack').hidden)decrypt();
+
+var c=el('gc'),x=c.getContext('2d'),P=[],score=0,lives=3,on=false,raf=0,prev=0,gap=0;
+function hud(t){el('gs').textContent=(t||'')+'Score '+score+' · Lives '+lives}
+function paint(){x.clearRect(0,0,320,360);x.fillStyle='#35d6c3';x.fillRect(0,348,320,4);x.font='bold 13px monospace';x.textAlign='center';
+P.forEach(function(q){x.fillStyle=q.bad?'#ff4d6d':'#8dff5a';x.beginPath();x.arc(q.x,q.y,22,0,7);x.fill();x.fillStyle='#07101d';x.fillText(q.bad?'BAD':'OK',q.x,q.y+4)})}
+function stop(){on=false;cancelAnimationFrame(raf);el('gb').textContent='Play again';hud('Game over. ')}
+function loop(t){if(!on)return;var d=Math.min((t-prev)/1000,.05);prev=t;gap-=d;
+if(gap<=0){P.push({x:30+Math.random()*260,y:-22,bad:Math.random()<.7});gap=Math.max(.45,1.1-score*.03)}
+P.forEach(function(q){q.y+=(70+score*4)*d});
+P=P.filter(function(q){if(q.y<348)return true;if(q.bad){lives--;hud()}return false});
+paint();if(lives<=0){stop();return}raf=requestAnimationFrame(loop)}
+el('gb').addEventListener('click',function(){cancelAnimationFrame(raf);P=[];score=0;lives=3;on=true;gap=0;prev=performance.now();this.textContent='Restart';hud();raf=requestAnimationFrame(loop)});
+c.addEventListener('pointerdown',function(e){if(!on)return;var r=c.getBoundingClientRect(),px=(e.clientX-r.left)*320/r.width,py=(e.clientY-r.top)*360/r.height;
+for(var i=P.length-1;i>=0;i--){var q=P[i];if(Math.hypot(q.x-px,q.y-py)<30){if(q.bad)score++;else lives--;P.splice(i,1);hud();if(lives<=0)stop();paint();break}}});
+paint();
+})();
+
+
+
+(function(){
+function el(i){return document.getElementById(i)}
+var c=el('sc'),x=c.getContext('2d'),T=[['SCAN','#3db8ff'],['MALWARE','#ff4d6d'],['CREDS','#ffc857'],['RANSOM','#c07cff']];
+var E=[],F=[],tool=0,score=0,hp=100,level=1,kills=0,streak=0,state='idle',raf=0,prev=0,gap=0,best=0;
+try{best=Number(localStorage.getItem('socbest'))||0}catch(e){}
+var tools=document.querySelectorAll('#stools button');
+function pickTool(n){tool=n;tools.forEach(function(b,i){b.setAttribute('aria-pressed',i===n)})}
+tools.forEach(function(b){b.addEventListener('click',function(){pickTool(Number(b.dataset.t))})});
+addEventListener('keydown',function(e){if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;var n=Number(e.key)-1;if(n>=0&&n<4)pickTool(n)});
+function burst(px,py,col){for(var i=0;i<14;i++){var a=Math.random()*6.28,v=40+Math.random()*120;F.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,c:col})}}
+function label(t,px,py,size,col){x.fillStyle=col;x.font='700 '+size+'px monospace';x.textAlign='center';x.fillText(t,px,py)}
+function draw(){x.fillStyle='#050c17';x.fillRect(0,0,360,480);
+x.strokeStyle='#10233d';x.lineWidth=1;for(var i=0;i<=360;i+=36){x.beginPath();x.moveTo(i,0);x.lineTo(i,480);x.stroke()}for(i=0;i<=480;i+=36){x.beginPath();x.moveTo(0,i);x.lineTo(360,i);x.stroke()}
+x.fillStyle='#0d1a2e';x.fillRect(90,432,180,40);x.strokeStyle='#35d6c3';x.lineWidth=2;x.strokeRect(90,432,180,40);label('SERVER',180,457,14,'#35d6c3');
+E.forEach(function(q){var col=T[q.k][1];x.save();x.translate(q.x,q.y);x.fillStyle='#0d1a2e';x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(var i=0;i<6;i++){var a=i*1.047;x.lineTo(Math.cos(a)*30,Math.sin(a)*30)}x.closePath();x.fill();x.stroke();label(T[q.k][0],0,4,11,col);x.restore()});
+F.forEach(function(f){x.globalAlpha=Math.max(f.l/.6,0);x.fillStyle=f.c;x.fillRect(f.x,f.y,4,4)});x.globalAlpha=1;
+x.fillStyle='#10233d';x.fillRect(12,12,120,10);x.fillStyle=hp>40?'#35d6c3':'#ff4d6d';x.fillRect(12,12,Math.max(hp,0)*1.2,10);
+x.font='700 12px monospace';x.textAlign='left';x.fillStyle='#e8f1fb';x.fillText('HEALTH '+Math.max(hp,0),12,38);
+x.textAlign='right';x.fillText('SCORE '+score,348,20);x.fillText('LEVEL '+level+'  BEST '+best,348,38);
+if(state!=='play'){x.fillStyle='rgba(5,12,23,.85)';x.fillRect(20,170,320,130);
+label(state==='idle'?'SOC DEFENDER':state==='pause'?'PAUSED':'SERVER BREACHED',180,215,24,state==='over'?'#ff4d6d':'#35d6c3');
+label(state==='idle'?'Press Start mission':state==='pause'?'Press Resume':'Final score '+score,180,250,14,'#e8f1fb');
+if(state==='over')label('Level reached '+level,180,275,13,'#9fb2cc')}}
+function end(){state='over';if(score>best){best=score;try{localStorage.setItem('socbest',best)}catch(e){}}el('sgo').textContent='Play again';el('smsg').textContent='Mission over. Score '+score+'.'}
+function step(t){if(state!=='play')return;var d=Math.min((t-prev)/1000,.05);prev=t;gap-=d;
+if(gap<=0){E.push({x:36+Math.random()*288,y:-32,k:Math.floor(Math.random()*4)});gap=Math.max(.7,1.9-level*.17)}
+E.forEach(function(q){q.y+=(34+level*7)*d;q.x+=(180-q.x)*d*.08});
+E=E.filter(function(q){if(q.y<420)return true;hp-=20;streak=0;burst(q.x,425,'#ff4d6d');el('smsg').textContent=T[q.k][0]+' reached the server!';return false});
+F.forEach(function(f){f.x+=f.vx*d;f.y+=f.vy*d;f.l-=d});F=F.filter(function(f){return f.l>0});
+if(hp<=0)end();draw();if(state==='play')raf=requestAnimationFrame(step)}
+function run(){state='play';prev=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(step)}
+el('sgo').addEventListener('click',function(){E=[];F=[];score=0;hp=100;level=1;kills=0;streak=0;gap=0;this.textContent='Restart';el('spa').textContent='Pause';el('smsg').textContent='Mission started.';run()});
+el('spa').addEventListener('click',function(){if(state==='play'){state='pause';this.textContent='Resume';draw()}else if(state==='pause'){this.textContent='Pause';run()}});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&state==='play')el('spa').click()});
+c.addEventListener('pointerdown',function(e){if(state!=='play')return;var r=c.getBoundingClientRect(),px=(e.clientX-r.left)*360/r.width,py=(e.clientY-r.top)*480/r.height;
+for(var i=E.length-1;i>=0;i--){var q=E[i];if(Math.hypot(q.x-px,q.y-py)<38){
+if(q.k===tool){E.splice(i,1);kills++;streak++;score+=10+Math.min(streak,10);level=1+Math.floor(kills/8);burst(q.x,q.y,T[q.k][1]);el('smsg').textContent='Blocked '+T[q.k][0]+'. Streak '+streak}
+else{streak=0;hp-=5;el('smsg').textContent='Wrong defence for '+T[q.k][0]+'.';if(hp<=0)end()}
+draw();break}}});
+draw();
+})();
+</script>
+
+</body>
+</html>
